@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-swarmpil-b4904f49-e98e-4fdf-8dae-b267d02e4eff</string>
+    <string name="recaptcha_site_key" translatable="false">6LdKfSMuAAAAAImuRCWqN34tthfRr55KkpJeBy_J</string>
+</resources>

@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "AgentPreferences": {
+      "title": "AgentPreferences",
+      "description": "User-scoped AI model selection, cursor visibility, and execution safety settings",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner"
+        },
+        "selectedModel": {
+          "type": "string",
+          "enum": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-argon"],
+          "description": "Selected Gemini model ID"
+        },
+        "selectedTheme": {
+          "type": "string",
+          "enum": ["DARK", "LIGHT", "CLAUDE_LIGHT"],
+          "description": "Selected UI theme (Cyber Dark, Crisp Light, or Claude Light)"
+        },
+        "hideArrows": {
+          "type": "boolean",
+          "description": "Whether twin-cursor arrows are hidden during execution"
+        },
+        "autoExecuteSensitive": {
+          "type": "boolean",
+          "description": "Whether sensitive replies and phone calls execute without confirmation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial preference creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "selectedModel", "selectedTheme", "hideArrows", "autoExecuteSensitive", "createdAt", "updatedAt"]
+    },
+    "AgentRun": {
+      "title": "AgentRun",
+      "description": "Historical record of an executed AI agent task under the user's account",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner"
+        },
+        "goal": {
+          "type": "string",
+          "description": "Natural language task prompt given to the agent"
+        },
+        "modelUsed": {
+          "type": "string",
+          "enum": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-argon"],
+          "description": "Gemini model used for this run"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DONE", "STOPPED", "ERROR"],
+          "description": "Final outcome of the agent run"
+        },
+        "stepsSummary": {
+          "type": "string",
+          "description": "Concise summary of steps executed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "goal", "modelUsed", "status", "stepsSummary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AgentPreferences" },
+      "description": "Stores user-specific Gemini model choice, cursor visibility preference, and safety toggles"
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/AgentRun" },
+      "description": "User-scoped subcollection of AI agent execution history"
+    }
+  }
+}

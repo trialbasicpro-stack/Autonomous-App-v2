@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAllowedModel(modelName) {
+      return modelName in ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-argon'];
+    }
+
+    function isAllowedTheme(themeName) {
+      return themeName in ['DARK', 'LIGHT', 'CLAUDE_LIGHT'];
+    }
+
+    function isValidAgentPreferences(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             isAllowedModel(data.selectedModel) &&
+             isAllowedTheme(data.selectedTheme) &&
+             data.hideArrows is bool &&
+             data.autoExecuteSensitive is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAgentRun(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.goal is string && data.goal.size() >= 1 && data.goal.size() <= 500 &&
+             isAllowedModel(data.modelUsed) &&
+             data.status in ['DONE', 'STOPPED', 'ERROR'] &&
+             data.stepsSummary is string && data.stepsSummary.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'selectedModel', 'selectedTheme', 'hideArrows', 'autoExecuteSensitive', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'selectedModel', 'selectedTheme', 'hideArrows', 'autoExecuteSensitive', 'createdAt', 'updatedAt']) &&
+                       isValidAgentPreferences(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAgentPreferences(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['selectedModel', 'selectedTheme', 'hideArrows', 'autoExecuteSensitive', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /runs/{runId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(runId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(runId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['userId', 'goal', 'modelUsed', 'status', 'stepsSummary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'goal', 'modelUsed', 'status', 'stepsSummary', 'createdAt']) &&
+                         isValidAgentRun(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(runId) && request.auth.uid == userId;
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Autonomous 2.0</string>
+    <string name="accessibility_service_label">Autonomous 2.0 AI Controller</string>
+    <string name="accessibility_service_description">Allows Autonomous 2.0 to inspect active screen elements, capture live previews for AI reasoning, and perform multi-cursor taps, replies, scrolls, and call actions at your command.</string>
+    <string name="notification_listener_label">Autonomous 2.0 Notification Assistant</string>
+    <string name="tab_command">Command</string>
+    <string name="tab_device_hub">Device Hub</string>
+    <string name="tab_preview">Live Preview</string>
+    <string name="tab_team">Team &amp; Setup</string>
+    <string name="cmd_hint">Speak or tell Autonomous 2.0 what to do (apps, notifications, contacts, calls, storage, settings)…</string>
+    <string name="btn_launch_swarm">Run Agent</string>
+    <string name="btn_demo_swarm">Test Twin-Cursor Team</string>
+    <string name="btn_stop_swarm">Emergency Stop</string>
+    <string name="status_accessibility_on">Accessibility Active</string>
+    <string name="status_accessibility_off">Accessibility Required</string>
+    <string name="action_enable_accessibility">Enable Accessibility</string>
+    <string name="action_grant_call">Allow Calls</string>
+    <string name="action_grant_contacts">Allow Contacts</string>
+    <string name="action_grant_mic">Allow Mic</string>
+</resources>

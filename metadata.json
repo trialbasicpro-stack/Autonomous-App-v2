@@ -1,0 +1,6 @@
+{
+  "name": "Autonomous 2.0",
+  "description": "Autonomous 2.0 multi-cursor AI Android device controller with Accessibility automation, scrolling, calls, replies, and live screen preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
